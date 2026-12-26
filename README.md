@@ -83,7 +83,7 @@ Do not use this demo to control traffic or make emergency decisions.
 ## Project files
 
 ```text
-roadpulse-ai/
+Road_Safety_Hackathon_Quad_Core/
 ├── index.html   # The web app (HTML, CSS, and JavaScript)
 ├── README.md    # This guide
 └── .gitignore   # Files Git should ignore
