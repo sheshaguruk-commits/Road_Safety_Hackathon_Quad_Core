@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="ROADPULSE AI — a simple demo that collects road safety reports and helps find roads that may need attention.">
+  <title>ROADPULSE AI | Road Safety App</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111c2d;
+      --panel-2: #162337;
+      --panel-3: #1b2b42;
+      --line: rgba(172, 194, 221, .13);
+      --text: #edf4fb;
+      --muted: #94a8bf;
+      --teal: #55e0c2;
+      --teal-dark: #1a9f8b;
+      --amber: #ffc36b;
+      --red: #ff7185;
+      --blue: #7cb9ff;
+      --shadow: 0 18px 45px rgba(0,0,0,.22);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text); background:
+        radial-gradient(circle at 82% 0%, rgba(48,112,145,.15), transparent 28rem),
+        radial-gradient(circle at 0% 60%, rgba(40,125,117,.08), transparent 26rem), var(--bg);
+      font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: grid; grid-template-columns: 250px minmax(0,1fr); min-height: 100vh; }
+    .sidebar { border-right: 1px solid var(--line); background: rgba(13,22,36,.88); padding: 26px 17px; display: flex; flex-direction: column; gap: 28px; }
+    .brand { display:flex; align-items:center; gap:11px; padding: 0 9px; }
+    .brand-mark { width:38px; height:38px; border-radius:12px; background:linear-gradient(145deg,#68f0d1,#168f83); display:grid; place-items:center; color:#09231f; font-weight:900; font-size:19px; box-shadow:0 8px 22px rgba(50,211,181,.22); }
+    .brand-name { font-size:15px; font-weight:850; letter-spacing:.11em; }
+    .brand-sub { color:var(--muted); font-size:10px; letter-spacing:.13em; margin-top:1px; }
+    .nav-label { color:#6e849d; font-size:10px; letter-spacing:.16em; text-transform:uppercase; padding:0 12px; margin-bottom:8px; }
+    .nav { display:grid; gap:6px; }
+    .nav button { color:#9fb1c7; width:100%; text-align:left; border:0; background:transparent; padding:11px 12px; border-radius:11px; display:flex; align-items:center; gap:12px; transition:.18s; }
+    .nav button:hover { background:rgba(255,255,255,.045); color:var(--text); }
+    .nav button.active { color:#eafffb; background:linear-gradient(90deg,rgba(67,217,184,.16),rgba(67,217,184,.045)); box-shadow:inset 2px 0 var(--teal); }
+    .nav-icon { width:20px; text-align:center; font-size:16px; }
+    .sidebar-bottom { margin-top:auto; }
+    .privacy-card { background:linear-gradient(145deg,rgba(85,224,194,.11),rgba(85,224,194,.035)); border:1px solid rgba(85,224,194,.17); border-radius:14px; padding:14px; }
+    .privacy-card strong { display:block; font-size:12px; margin:7px 0 4px; }
+    .privacy-card p { color:var(--muted); font-size:11px; line-height:1.5; margin:0; }
+    .main { min-width:0; padding:25px clamp(18px,3vw,42px) 40px; max-width:1600px; width:100%; margin:0 auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:28px; }
+    .eyebrow { color:var(--teal); text-transform:uppercase; letter-spacing:.16em; font-size:10px; font-weight:750; }
+    h1 { font-size:clamp(23px,3vw,31px); line-height:1.14; margin:5px 0 0; letter-spacing:-.04em; }
+    .top-actions { display:flex; align-items:center; gap:9px; }
+    .demo-pill { border:1px solid rgba(255,195,107,.24); background:rgba(255,195,107,.08); color:#ffd18f; padding:7px 10px; border-radius:99px; font-size:11px; font-weight:750; display:flex; align-items:center; gap:7px; }
+    .demo-dot { width:6px;height:6px;border-radius:50%;background:var(--amber); }
+    .icon-btn { width:37px;height:37px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--muted); }
+    .view { display:none; animation:fade .2s ease; }
+    .view.active { display:block; }
+    @keyframes fade { from {opacity:.55; transform:translateY(4px)} to {opacity:1;transform:none} }
+    .hero { display:flex; justify-content:space-between; gap:20px; align-items:center; border:1px solid rgba(85,224,194,.17); background:linear-gradient(110deg,rgba(35,118,111,.23),rgba(20,42,61,.8) 58%,rgba(29,59,76,.65)); border-radius:var(--radius); padding:22px 24px; margin-bottom:18px; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+    .hero:after { content:""; position:absolute; width:240px;height:240px;border:1px solid rgba(85,224,194,.12);border-radius:50%;right:8%;top:-145px;box-shadow:0 0 0 28px rgba(85,224,194,.025),0 0 0 58px rgba(85,224,194,.02); }
+    .hero h2 { font-size:19px; margin:5px 0 5px; letter-spacing:-.025em; }
+    .hero p { color:#aac0d1; max-width:650px; font-size:12px; margin:0; }
+    .hero-actions { display:flex; gap:8px; flex-wrap:wrap; z-index:1; }
+    .btn { border:1px solid transparent; border-radius:10px; padding:10px 13px; font-size:12px; font-weight:750; transition:.18s; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+    .btn-primary { color:#09231f; background:var(--teal); box-shadow:0 6px 20px rgba(85,224,194,.14); }
+    .btn-primary:hover { background:#79f0d7; transform:translateY(-1px); }
+    .btn-secondary { border-color:var(--line); background:rgba(255,255,255,.045); color:#d8e5f1; }
+    .btn-secondary:hover { background:rgba(255,255,255,.08); }
+    .btn-danger { background:rgba(255,113,133,.1); border-color:rgba(255,113,133,.2); color:#ff9aa9; }
+    .btn-small { padding:7px 9px; font-size:11px; }
+    .metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:13px; margin-bottom:18px; }
+    .metric, .card { border:1px solid var(--line); border-radius:var(--radius); background:linear-gradient(145deg,rgba(22,35,55,.95),rgba(15,27,44,.95)); box-shadow:0 8px 28px rgba(0,0,0,.09); }
+    .metric { padding:16px 17px; min-height:111px; }
+    .metric-top { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:11px; }
+    .metric-icon { color:var(--teal); font-size:16px; }
+    .metric-value { font-size:27px; font-weight:800; letter-spacing:-.045em; margin-top:8px; }
+    .metric-note { font-size:10px; color:#71869d; margin-top:1px; }
+    .dashboard-grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr); gap:15px; align-items:stretch; }
+    .card { padding:17px; min-width:0; }
+    .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px; }
+    .card-title { font-size:13px; font-weight:800; }
+    .card-sub { color:var(--muted); font-size:10px; margin-top:3px; }
+    .muted { color:var(--muted); }
+    .map-wrap { background:#0d1a2a; border:1px solid rgba(145,174,206,.1); border-radius:14px; overflow:hidden; position:relative; min-height:275px; }
+    .map-legend { display:flex; gap:13px; flex-wrap:wrap; padding:10px 12px; border-top:1px solid var(--line); color:var(--muted); font-size:10px; }
+    .legend-dot { width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px; }
+    .map-svg { display:block; width:100%; height:250px; }
+    .map-label { fill:#8fa8c0; font-size:9px; letter-spacing:.03em; }
+    .map-node { cursor:pointer; stroke:#0d1a2a; stroke-width:3; transition:r .2s; }
+    .map-node:hover { stroke:#fff; stroke-width:2; }
+    .segment-list { display:grid; gap:10px; }
+    .segment-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+    .segment-row:last-child { border:0; }
+    .segment-name { font-size:11px; font-weight:750; }
+    .segment-meta { font-size:10px; color:var(--muted); margin-top:3px; }
+    .risk-badge { font-size:10px; font-weight:800; border-radius:7px; padding:5px 7px; min-width:58px; text-align:center; }
+    .risk-high { color:#ff9baa; background:rgba(255,113,133,.12); }
+    .risk-medium { color:#ffd08a; background:rgba(255,195,107,.12); }
+    .risk-low { color:#75e4ca; background:rgba(85,224,194,.11); }
+    .table-card { margin-top:15px; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; min-width:560px; }
+    th { color:#71869d; font-size:9px; font-weight:750; text-align:left; letter-spacing:.1em; text-transform:uppercase; padding:9px 8px; border-bottom:1px solid var(--line); }
+    td { padding:11px 8px; border-bottom:1px solid rgba(172,194,221,.08); color:#c7d4e2; font-size:11px; }
+    tbody tr:last-child td { border:0; }
+    .event-type { font-weight:750; color:#ecf4fb; }
+    .small-tag { font-size:9px; padding:4px 6px; border-radius:6px; background:rgba(124,185,255,.1); color:#9bcaff; white-space:nowrap; }
+    .section-intro { margin-bottom:17px; }
+    .section-intro h2 { font-size:21px; letter-spacing:-.03em; margin:5px 0; }
+    .section-intro p { color:var(--muted); font-size:12px; margin:0; max-width:760px; }
+    .content-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(270px,.8fr); gap:15px; align-items:start; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+    .field { display:grid; gap:6px; }
+    .field.full { grid-column:1/-1; }
+    label { font-size:10px; font-weight:750; color:#aabbd0; letter-spacing:.02em; }
+    input, select, textarea { width:100%; border:1px solid rgba(172,194,221,.17); background:#0d1929; color:var(--text); border-radius:9px; padding:10px 11px; outline:none; font-size:12px; }
+    input:focus, select:focus, textarea:focus { border-color:rgba(85,224,194,.65); box-shadow:0 0 0 3px rgba(85,224,194,.08); }
+    textarea { resize:vertical; min-height:88px; }
+    .hint { font-size:10px; color:#72879d; line-height:1.45; }
+    .form-actions { display:flex; gap:8px; margin-top:15px; flex-wrap:wrap; }
+    .info-box { padding:14px; border:1px solid rgba(124,185,255,.16); background:rgba(124,185,255,.055); border-radius:13px; }
+    .info-box strong { font-size:12px; display:block; margin-bottom:5px; }
+    .info-box p { color:var(--muted); font-size:11px; margin:0; }
+    .risk-explainer { display:grid; gap:10px; }
+    .formula { background:#0d1929; border-radius:10px; padding:12px; color:#b9cbdc; font-size:11px; line-height:1.7; }
+    code { color:var(--teal); font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
+    .risk-list { display:grid; gap:10px; }
+    .risk-item { padding:13px; border:1px solid var(--line); background:rgba(255,255,255,.018); border-radius:12px; }
+    .risk-item-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .risk-item strong { font-size:12px; }
+    .bar { height:6px; background:#26374d; border-radius:99px; overflow:hidden; margin:10px 0 6px; }
+    .bar > span { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#36bda7,#ffc36b,#ff7185); }
+    .risk-meta { display:flex; justify-content:space-between; color:var(--muted); font-size:10px; }
+    .action-list { display:grid; gap:10px; }
+    .action-item { border:1px solid var(--line); background:rgba(255,255,255,.018); border-radius:13px; padding:14px; }
+    .action-item-head { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+    .action-item h3 { font-size:12px; margin:0 0 4px; }
+    .action-item p { font-size:10px; color:var(--muted); margin:0; }
+    .status { font-size:9px; font-weight:800; border-radius:6px; padding:5px 7px; white-space:nowrap; }
+    .status-open { color:#ffd08a;background:rgba(255,195,107,.12); }
+    .status-reviewing { color:#a7ceff;background:rgba(124,185,255,.12); }
+    .status-resolved { color:#75e4ca;background:rgba(85,224,194,.12); }
+    .action-controls { display:flex; gap:7px; margin-top:11px; }
+    .empty { text-align:center; padding:30px 12px; color:var(--muted); font-size:11px; }
+    .toast { position:fixed; right:22px; bottom:22px; background:#eafffb; color:#09231f; border-radius:10px; padding:11px 15px; font-size:12px; font-weight:750; box-shadow:var(--shadow); transform:translateY(20px); opacity:0; pointer-events:none; transition:.22s; z-index:20; }
+    .toast.show { transform:none; opacity:1; }
+    .footer-note { color:#657b93; font-size:10px; margin-top:18px; text-align:center; }
+    .mobile-nav { display:none; }
+    @media (max-width:1050px) { .app{grid-template-columns:210px minmax(0,1fr)} .metrics{grid-template-columns:repeat(2,minmax(0,1fr))} .dashboard-grid{grid-template-columns:1fr} }
+    @media (max-width:720px) {
+      .app{display:block;padding-bottom:67px}.sidebar{display:none}.main{padding:19px 14px 30px}.topbar{align-items:flex-start}.top-actions{gap:5px}.demo-pill{font-size:9px;padding:7px}.icon-btn{display:none}.hero{display:block;padding:18px}.hero-actions{margin-top:14px}.content-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.metrics{gap:9px}.metric{padding:13px;min-height:100px}.metric-value{font-size:23px}.mobile-nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(10,18,31,.97);border-top:1px solid var(--line);padding:7px 5px calc(7px + env(safe-area-inset-bottom));z-index:10;backdrop-filter:blur(15px)}.mobile-nav button{border:0;background:transparent;color:#8095ac;display:grid;justify-items:center;gap:2px;font-size:9px;padding:5px}.mobile-nav button.active{color:var(--teal)}.mobile-nav .nav-icon{font-size:16px}.map-svg{height:225px}.map-wrap{min-height:250px}
+    }
+  </style>
+<meta name="claude:search" content="A road safety dashboard demo where you report road problems, see which sample roads score highest, create safety tasks and compare report rates before and after repairs. Dark highway-sign styling.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#10171f;--panel:#19232e;--panel-2:#202d3a;--panel-3:#293847;--line:#31414f;--text:#f4f7f8;--muted:#a5b5c2;--teal:#3fd6a4;--amber:#ffc22e;--red:#ff5d5d;--radius:10px;color-scheme:dark}
+body{background:var(--bg);font:15px/1.55 Barlow,system-ui,sans-serif}
+h1,h2,.card-title,.metric-value,.brand-name{font-family:'Barlow Condensed',Barlow,sans-serif;letter-spacing:.01em}
+h1{font-size:36px}.card-title{font-size:21px}.card-sub,.metric-note,.segment-meta,td,th{font-size:13px}
+.eyebrow{display:none}
+.sidebar{background:#0b1117}.brand-mark{background:var(--amber);color:#14100a;border-radius:6px;transform:rotate(45deg)}
+.nav button{font-size:15px}.nav button.active{background:var(--amber);color:#16120a;box-shadow:none;font-weight:700}
+.card,.metric{background:var(--panel);border:1px solid var(--line);box-shadow:none}
+.card{transition:border-color .2s}.card:focus-within{border-color:var(--amber)}
+.metric{border-top:4px solid var(--amber)}.metric-value{font-size:54px;line-height:1.05}
+.btn{border-radius:6px;font-weight:700}.btn-primary{background:var(--amber);color:#16120a;border-color:var(--amber)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.hero{display:block;background:#0b1117;border:0;padding:0;box-shadow:none;border-radius:14px}.hero:after{display:none}
+.hero>div{padding:34px 34px 14px}.hero h2{font-size:clamp(40px,5.4vw,76px);line-height:.98;margin:0 0 12px;max-width:14ch;font-weight:800}
+.hero p{font-size:17px;max-width:62ch}
+.road{display:block;width:100%;height:120px;background:#1b242e;border-top:3px solid #dfe6ea}
+.road .lane{stroke:var(--amber);stroke-width:5;stroke-dasharray:36 28;animation:drive 1.4s linear infinite}
+.road .ecg{fill:none;stroke:var(--teal);stroke-width:4;stroke-linejoin:round;stroke-dasharray:320 1400;animation:beat 3.2s linear infinite}
+@keyframes drive{to{stroke-dashoffset:-64}}@keyframes beat{from{stroke-dashoffset:320}to{stroke-dashoffset:-1400}}
+.ba{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.ba label{display:block;font-size:13px;color:var(--muted)}.ba input{width:100%;background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:9px}
+#ba-out{font:700 26px 'Barlow Condensed',sans-serif}
+@media(prefers-reduced-motion:reduce){.road *{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">R</div><div><div class="brand-name">ROADPULSE</div><div class="brand-sub">ROAD SAFETY APP</div></div></div>
+    <div>
+      <div class="nav-label">Menu</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="active" data-view="overview"><span class="nav-icon">◫</span>Overview</button>
+        <button data-view="report"><span class="nav-icon">＋</span>Report a road problem</button>
+        <button data-view="risk"><span class="nav-icon">⌁</span>Road safety levels</button>
+        <button data-view="actions"><span class="nav-icon">✓</span>Safety team tasks</button>
+      </nav>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="privacy-card"><span style="color:var(--teal);font-size:17px">◈</span><strong>Your data stays on this device</strong><p>This demo saves reports in your browser. It does not record you, track you or send your data to a server.</p></div>
+      <div style="color:#60758d;font-size:10px;padding:16px 10px 0">ROADPULSE AI · Demo version 1.0</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">Road safety app / Chennai demo</div><h1 id="page-title">Overview</h1></div>
+      <div class="top-actions"><span class="demo-pill"><span class="demo-dot"></span> SAMPLE DATA</span><button class="icon-btn" id="export-btn" title="Download your data" aria-label="Download your data">⇩</button></div>
+    </header>
+
+    <section class="view active" id="view-overview">
+      <div class="hero">
+        <div><div class="eyebrow">Find danger early</div><h2>Spot danger before an accident happens.</h2><p>ROADPULSE collects reports about near-misses and road problems. It compares these reports with the number of trips to show which roads may need checking. This demo uses sample information.</p></div>
+        <div class="hero-actions"><button class="btn btn-primary" data-go="report">＋ Report a problem</button><button class="btn btn-secondary" id="simulate-btn">↻ Add sample data</button></div>
+      <svg class="road" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path class="lane" d="M0 92H1200"/><path class="ecg" d="M0 50H430l25-18 30 45 35-70 35 80 25-37H1200"/></svg></div>
+      <div class="metrics">
+        <div class="metric"><div class="metric-top"><span>Average road score</span><span class="metric-icon">◉</span></div><div class="metric-value" id="metric-risk">—</div><div class="metric-note">A simple demo score based on reports and trips</div></div>
+        <div class="metric"><div class="metric-top"><span>Reports</span><span class="metric-icon">⌁</span></div><div class="metric-value" id="metric-events">—</div><div class="metric-note">Saved on this device</div></div>
+        <div class="metric"><div class="metric-top"><span>Roads shown</span><span class="metric-icon">▤</span></div><div class="metric-value" id="metric-segments">—</div><div class="metric-note">Sample roads in this demo</div></div>
+        <div class="metric"><div class="metric-top"><span>Tasks to check</span><span class="metric-icon">◷</span></div><div class="metric-value" id="metric-actions">—</div><div class="metric-note">Waiting for the safety team</div></div>
+      </div>
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">Road safety map</div><div class="card-sub">Sample road map · select a dot to see that road</div></div><span class="small-tag">UPDATED FROM THIS DEMO</span></div>
+          <div class="map-wrap"><svg class="map-svg" id="network-map" viewBox="0 0 700 250" role="img" aria-label="Sample road safety map"></svg><div class="map-legend"><span><i class="legend-dot" style="background:#55e0c2"></i>Low</span><span><i class="legend-dot" style="background:#ffc36b"></i>Medium</span><span><i class="legend-dot" style="background:#ff7185"></i>High</span><span style="margin-left:auto">Sample map – not real locations</span></div></div>
+        </div>
+        <div class="card"><div class="card-head"><div><div class="card-title">Roads to check first</div><div class="card-sub">Roads with the highest scores</div></div><button class="btn btn-secondary btn-small" data-go="risk">View all</button></div><div class="segment-list" id="priority-list"></div></div>
+      </div>
+      <div class="card table-card"><div class="card-head"><div><div class="card-title">Latest reports</div><div class="card-sub">New reports and sample reports</div></div><button class="btn btn-secondary btn-small" data-go="report">＋ Add report</button></div><div class="table-wrap"><table><thead><tr><th>What happened?</th><th>Road</th><th>How serious?</th><th>Times reported</th><th>When</th></tr></thead><tbody id="recent-events"></tbody></table></div></div>
+    </section>
+
+    <section class="view" id="view-report">
+      <div class="section-intro"><div class="eyebrow">Help make roads safer</div><h2>Report a road problem</h2><p>Tell us about a near-miss or a danger on the road. This demo saves your report in this browser only. Do not fill in this form while driving.</p></div>
+      <div class="content-grid">
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">New report</div><div class="card-sub">Tell us what happened. Only share details needed for the report.</div></div><span class="small-tag">SAVED ON THIS DEVICE</span></div>
+          <form id="event-form">
+            <div class="form-grid">
+              <div class="field"><label for="event-type">What happened?</label><select id="event-type" required><option value="near_miss">A near-miss (almost an accident)</option><option value="hard_braking">A vehicle stopped suddenly</option><option value="sharp_maneuver">A vehicle turned or swerved suddenly</option><option value="road_shock">A bump or possible pothole</option><option value="obstacle">Something blocked the road</option></select></div>
+              <div class="field"><label for="event-segment">Which road?</label><select id="event-segment" required></select></div>
+              <div class="field"><label for="severity">How serious was it?</label><select id="severity" required><option value="1">Low – small problem</option><option value="2" selected>Medium – needs attention</option><option value="3">High – dangerous situation</option></select></div>
+              <div class="field"><label for="report-source">Where did this report come from?</label><select id="report-source"><option>Road user</option><option>Demo sample</option><option>Roadside check</option></select></div>
+              <div class="field full"><label for="event-notes">More details (optional)</label><textarea id="event-notes" maxlength="240" placeholder="Example: Vehicles are stopping suddenly near the crossing."></textarea><div class="hint">Do not add names, phone numbers, vehicle numbers or other personal details.</div></div>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary" type="submit">Save report <span>→</span></button><button class="btn btn-secondary" type="reset">Clear</button></div>
+          </form>
+        </div>
+        <div class="card risk-explainer"><div><div class="card-title">How the app uses reports</div><div class="card-sub">Four simple steps</div></div><div class="info-box"><strong>1. Sort the report</strong><p>The app saves what happened, which road it happened on and how serious it was.</p></div><div class="info-box"><strong>2. Find similar reports</strong><p>Similar reports about the same road within 10 minutes are grouped together. This does not prove that they came from different people.</p></div><div class="info-box"><strong>3. Compare reports with trips</strong><p>The app compares the number and seriousness of reports with the number of trips on that road.</p></div><div class="info-box"><strong>4. Ask the safety team to check</strong><p>Roads with more warning signs can be sent to a person for checking. The app does not issue fines or control traffic.</p></div></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-risk">
+      <div class="section-intro"><div class="eyebrow">Compare reports and trips</div><h2>Road safety levels</h2><p>The app compares reports with the number of trips on each road. The score helps show which roads may need checking first. It does not predict accidents.</p></div>
+      <div class="content-grid">
+        <div class="card"><div class="card-head"><div><div class="card-title">Roads ranked by score</div><div class="card-sub">A higher score means more warning reports compared with the number of trips</div></div><span class="small-tag">CALCULATED BY THE APP</span></div><div class="risk-list" id="risk-list"></div></div>
+        <div class="card"><div class="card-head"><div><div class="card-title">Add trip count</div><div class="card-sub">Add the number of trips counted on a road</div></div></div><form id="exposure-form"><div class="field"><label for="exposure-segment">Which road?</label><select id="exposure-segment"></select></div><div class="field" style="margin-top:12px"><label for="exposure-count">How many more trips?</label><input id="exposure-count" type="number" min="1" max="1000000" value="50" required></div><div class="form-actions"><button class="btn btn-primary" type="submit">＋ Add trips</button></div></form><div class="formula" style="margin-top:16px"><strong style="color:#e6f2fb">How the score is worked out</strong><br>The app gives points to each report. More serious problems get more points. It compares the points with the number of trips and gives a score up to 100. This is only a guide for the demo. It is not an official score and cannot predict accidents.</div></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-actions">
+      <div class="section-intro"><div class="eyebrow">From report to action</div><h2>Safety team tasks</h2><p>Use a report to create a task for someone to check a road. In a real version, this page should only be used by approved road-safety staff.</p></div>
+      <div class="content-grid">
+        <div class="card"><div class="card-head"><div><div class="card-title">Road checks and repair tasks</div><div class="card-sub">See which tasks are waiting, being checked or finished</div></div></div><div class="action-list" id="action-list"></div></div>
+        <div class="card"><div class="card-head"><div><div class="card-title">Create a new task</div><div class="card-sub">Choose a road that needs checking</div></div></div><form id="action-form"><div class="field"><label for="action-segment">Which road?</label><select id="action-segment"></select></div><div class="field" style="margin-top:12px"><label for="action-type">What should be checked?</label><select id="action-type"><option>Check crossing lines and visibility</option><option>Check the road surface and water drainage</option><option>Check whether vehicles are moving too fast</option><option>Check street lights and walking paths</option><option>Check for objects or road work blocking the road</option><option>General road safety check</option></select></div><div class="field" style="margin-top:12px"><label for="action-notes">More details (optional)</label><textarea id="action-notes" maxlength="240" placeholder="Explain why this road needs checking."></textarea></div><div class="form-actions"><button class="btn btn-primary" type="submit">Create task</button></div></form></div>
+      </div>
+      <div class="card" style="margin-top:15px"><div class="card-title">Did the road get safer?</div><div class="card-sub">Enter counts from before and after the repair. The starting numbers are examples.</div><div class="ba"><div><label for="br">Reports before</label><input id="br" type="number" min="0" value="18"></div><div><label for="bt">Trips before</label><input id="bt" type="number" min="0" value="600"></div><div><label for="ar">Reports after</label><input id="ar" type="number" min="0" value="7"></div><div><label for="at">Trips after</label><input id="at" type="number" min="0" value="650"></div></div><div id="ba-out" role="status"></div><div class="card-sub">Compare similar time periods. A drop in reports does not prove the repair caused it.</div></div>
+    </section>
+
+    <div class="footer-note">ROADPULSE AI · Student project demo · Uses sample data and simple score rules · Does not use live AI or live road sensors</div>
+  </main>
+</div>
+<nav class="mobile-nav" aria-label="Mobile navigation"><button class="active" data-view="overview"><span class="nav-icon">◫</span>Home</button><button data-view="report"><span class="nav-icon">＋</span>Report</button><button data-view="risk"><span class="nav-icon">⌁</span>Road scores</button><button data-view="actions"><span class="nav-icon">✓</span>Tasks</button></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'roadpulse-ai-prototype-v1';
+  const SEGMENTS = [
+    { id: 'seg-a', name: 'North Road', trips: 320, x: 150, y: 72 },
+    { id: 'seg-b', name: 'Market Crossing', trips: 140, x: 355, y: 128 },
+    { id: 'seg-c', name: 'School Gate Road', trips: 450, x: 535, y: 67 },
+    { id: 'seg-d', name: 'Riverside Road', trips: 210, x: 540, y: 198 }
+  ];
+  const EVENT_META = {
+    near_miss: { label: 'Almost an accident', weight: 2.2 },
+    hard_braking: { label: 'Vehicle stopped suddenly', weight: 1.0 },
+    sharp_maneuver: { label: 'Sudden turn or swerve', weight: 1.4 },
+    road_shock: { label: 'Bump or possible pothole', weight: .8 },
+    obstacle: { label: 'Something blocking the road', weight: 1.2 }
+  };
+  const $ = (id) => document.getElementById(id);
+  const now = () => new Date().toISOString();
+  const escapeHTML = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const defaultState = () => ({
+    segments: SEGMENTS.map(s => ({...s})),
+    events: [
+      {id:'ev-1',type:'near_miss',segmentId:'seg-b',severity:3,reports:3,source:'Sample data',notes:'Several sample reports mention a problem near the crossing.',createdAt:new Date(Date.now()-1000*60*28).toISOString()},
+      {id:'ev-2',type:'hard_braking',segmentId:'seg-b',severity:2,reports:2,source:'Sample data',notes:'Sample report of vehicles stopping suddenly.',createdAt:new Date(Date.now()-1000*60*55).toISOString()},
+      {id:'ev-3',type:'road_shock',segmentId:'seg-a',severity:2,reports:2,source:'Sample data',notes:'Sample report about a possible bump in the road.',createdAt:new Date(Date.now()-1000*60*90).toISOString()},
+      {id:'ev-4',type:'sharp_maneuver',segmentId:'seg-d',severity:2,reports:1,source:'Sample data',notes:'Sample report of a sudden turn or swerve.',createdAt:new Date(Date.now()-1000*60*130).toISOString()},
+      {id:'ev-5',type:'obstacle',segmentId:'seg-a',severity:1,reports:1,source:'Sample data',notes:'Sample report about something blocking the road.',createdAt:new Date(Date.now()-1000*60*210).toISOString()},
+      {id:'ev-6',type:'near_miss',segmentId:'seg-d',severity:2,reports:2,source:'Sample data',notes:'Sample report about an almost-accident.',createdAt:new Date(Date.now()-1000*60*300).toISOString()},
+      {id:'ev-7',type:'hard_braking',segmentId:'seg-c',severity:1,reports:1,source:'Sample data',notes:'Sample report of a vehicle stopping suddenly.',createdAt:new Date(Date.now()-1000*60*360).toISOString()}
+    ],
+    actions: [
+      {id:'act-1',segmentId:'seg-b',title:'Check crossing lines and visibility',notes:'Created because several sample reports mention the crossing.',status:'open',createdAt:now()},
+      {id:'act-2',segmentId:'seg-a',title:'Check the road surface and water drainage',notes:'Check the road where users reported possible bumps.',status:'reviewing',createdAt:now()}
+    ]
+  });
+  let state;
+  try { state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState(); }
+  catch { state = defaultState(); }
+  function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+  function segment(id) { return state.segments.find(s => s.id === id) || {name:'Unknown segment'}; }
+  function formatTime(iso) { const d = new Date(iso); return d.toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+  function scoreFor(seg) {
+    const events = state.events.filter(e => e.segmentId === seg.id);
+    const points = events.reduce((sum,e) => sum + (EVENT_META[e.type]?.weight || 1) * Number(e.severity) * Math.min(Number(e.reports)||1,3), 0);
+    return Math.min(100, Math.round(points / Math.max(1, Number(seg.trips)||0) * 1000));
+  }
+  function riskClass(score) { return score >= 55 ? 'high' : score >= 25 ? 'medium' : 'low'; }
+  function riskWord(score) { return score >= 55 ? 'High' : score >= 25 ? 'Medium' : 'Low'; }
+  function fillSelects() {
+    const opts = state.segments.map(s => `<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)}</option>`).join('');
+    ['event-segment','exposure-segment','action-segment'].forEach(id => { const el=$(id); const old=el.value; el.innerHTML=opts; if([...el.options].some(o=>o.value===old)) el.value=old; });
+  }
+  function renderMetrics() {
+    const totalTrips = state.segments.reduce((a,s)=>a+Number(s.trips||0),0);
+    const weighted = state.segments.reduce((a,s)=>a + scoreFor(s),0);
+    $('metric-risk').textContent = state.segments.length ? Math.round(weighted/state.segments.length) : '0';
+    $('metric-events').textContent = state.events.length;
+    $('metric-segments').textContent = state.segments.length;
+    $('metric-actions').textContent = state.actions.filter(a=>a.status!=='resolved').length;
+    $('metric-risk').style.color = riskClass(Math.round(weighted/Math.max(1,state.segments.length)))==='high' ? 'var(--red)' : riskClass(Math.round(weighted/Math.max(1,state.segments.length)))==='medium' ? 'var(--amber)' : 'var(--teal)';
+  }
+  function renderMap() {
+    const svg=$('network-map');
+    const roads = `<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#26384d"/></pattern></defs><rect width="700" height="250" fill="url(#dots)"/>`+
+      `<g fill="none" stroke="#263a50" stroke-width="17" stroke-linecap="round"><path d="M20 114 L180 114 L285 46 L410 46 L510 114 L680 114"/><path d="M80 230 L180 114 L310 180 L510 114 L630 230"/><path d="M355 10 L355 128 L310 180 L310 245"/><path d="M20 30 L150 72 L270 128 L355 128 L535 67 L680 30"/></g>`+
+      `<g fill="none" stroke="#496078" stroke-width="2" stroke-dasharray="8 8" stroke-linecap="round"><path d="M20 114 L180 114 L285 46 L410 46 L510 114 L680 114"/><path d="M80 230 L180 114 L310 180 L510 114 L630 230"/><path d="M355 10 L355 128 L310 180 L310 245"/><path d="M20 30 L150 72 L270 128 L355 128 L535 67 L680 30"/></g>`+
+      `<g fill="#68809a" opacity=".3"><rect x="38" y="148" width="76" height="37" rx="5"/><rect x="220" y="18" width="70" height="31" rx="5"/><rect x="440" y="165" width="62" height="28" rx="5"/><rect x="584" y="77" width="65" height="24" rx="5"/></g>`;
+    let nodes='';
+    state.segments.forEach(s=>{
+      const score=scoreFor(s), color=score>=55?'#ff7185':score>=25?'#ffc36b':'#55e0c2';
+      nodes += `<g class="map-point" data-segment="${escapeHTML(s.id)}" tabindex="0" role="button" aria-label="${escapeHTML(s.name)}, road safety score ${score}"><circle cx="${s.x}" cy="${s.y}" r="17" fill="${color}" opacity=".14"><animate attributeName="r" values="17;22;17" dur="3.4s" repeatCount="indefinite"/></circle><circle class="map-node" cx="${s.x}" cy="${s.y}" r="7" fill="${color}"/><text class="map-label" x="${s.x+12}" y="${s.y-13}">${escapeHTML(s.name)}</text></g>`;
+    });
+    svg.innerHTML=roads+nodes;
+    svg.querySelectorAll('.map-point').forEach(n=>{n.addEventListener('click',()=>showSegment(n.dataset.segment));n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showSegment(n.dataset.segment);}});});
+  }
+  function renderPriority() {
+    const ranked=[...state.segments].sort((a,b)=>scoreFor(b)-scoreFor(a)).slice(0,4);
+    $('priority-list').innerHTML=ranked.map(s=>{const score=scoreFor(s), cls=riskClass(score);return `<div class="segment-row"><div><div class="segment-name">${escapeHTML(s.name)}</div><div class="segment-meta">${s.trips.toLocaleString()} trips counted · ${state.events.filter(e=>e.segmentId===s.id).length} report groups</div></div><span class="risk-badge risk-${cls}">${score} · ${riskWord(score)}</span></div>`;}).join('');
+  }
+  function renderRecent() {
+    const rows=[...state.events].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,6);
+    $('recent-events').innerHTML=rows.length?rows.map(e=>`<tr><td><span class="event-type">${escapeHTML(EVENT_META[e.type]?.label||e.type)}</span></td><td>${escapeHTML(segment(e.segmentId).name)}</td><td>${['','Low','Medium','High'][e.severity]||'—'}</td><td>${e.reports||1}</td><td>${formatTime(e.createdAt)}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">No reports yet.</td></tr>`;
+  }
+  function renderRisk() {
+    const sorted=[...state.segments].sort((a,b)=>scoreFor(b)-scoreFor(a));
+    $('risk-list').innerHTML=sorted.map(s=>{const score=scoreFor(s),events=state.events.filter(e=>e.segmentId===s.id).length;return `<div class="risk-item"><div class="risk-item-top"><strong>${escapeHTML(s.name)}</strong><span class="risk-badge risk-${riskClass(score)}">${score} · ${riskWord(score)}</span></div><div class="bar"><span style="width:${score}%"></span></div><div class="risk-meta"><span>${events} report groups</span><span>${Number(s.trips).toLocaleString()} trips counted</span></div></div>`;}).join('');
+  }
+  function renderActions() {
+    $('action-list').innerHTML=state.actions.length?[...state.actions].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).map(a=>`<div class="action-item"><div class="action-item-head"><div><h3>${escapeHTML(a.title)}</h3><p>${escapeHTML(segment(a.segmentId).name)} · Created ${formatTime(a.createdAt)}</p></div><span class="status status-${a.status}">${({open:'To do',reviewing:'In progress',resolved:'Done'})[a.status]||a.status}</span></div>${a.notes?`<p style="margin-top:8px">${escapeHTML(a.notes)}</p>`:''}<div class="action-controls">${a.status==='open'?`<button class="btn btn-secondary btn-small" data-action="${a.id}" data-status="reviewing">Start checking</button>`:''}${a.status!=='resolved'?`<button class="btn btn-primary btn-small" data-action="${a.id}" data-status="resolved">Mark as done</button>`:`<button class="btn btn-secondary btn-small" data-action="${a.id}" data-status="open">Reopen task</button>`}</div></div>`).join(''):`<div class="empty">No tasks yet. Create a task when a road needs checking.</div>`;
+    $('action-list').querySelectorAll('button[data-action]').forEach(btn=>btn.addEventListener('click',()=>{const a=state.actions.find(x=>x.id===btn.dataset.action);if(a){a.status=btn.dataset.status;save();render();toast('Task updated.');}}));
+  }
+  function render() { fillSelects(); renderMetrics(); renderMap(); renderPriority(); renderRecent(); renderRisk(); renderActions(); }
+  function toast(msg) { const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),2600); }
+  function showView(name) {
+    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===`view-${name}`));
+    document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+    const titles={overview:'Overview',report:'Report a road problem',risk:'Road safety levels',actions:'Safety team tasks'};
+    $('page-title').textContent=titles[name]||'Overview';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function showSegment(id) { const s=segment(id); showView('risk'); $('exposure-segment').value=id; toast(`${s.name}: road safety score ${scoreFor(s)} out of 100`); }
+  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
+  $('event-form').addEventListener('submit',e=>{
+    e.preventDefault();
+    const type=$('event-type').value, segmentId=$('event-segment').value, severity=Number($('severity').value), source=$('report-source').value, notes=$('event-notes').value.trim();
+    const time=Date.now();
+    const duplicate=state.events.find(ev=>ev.segmentId===segmentId&&ev.type===type&&(time-new Date(ev.createdAt).getTime())<10*60*1000);
+    if(duplicate){duplicate.reports=Math.min(99,(duplicate.reports||1)+1);duplicate.severity=Math.max(duplicate.severity,severity);if(notes)duplicate.notes=(duplicate.notes+'; '+notes).slice(0,500);}
+    else state.events.push({id:'ev-'+time+'-'+Math.random().toString(36).slice(2,6),type,segmentId,severity,reports:1,source,notes,createdAt:now()});
+    save();render();e.target.reset();toast(duplicate?'This was added to a similar recent report.':'Report saved on this device.');showView('overview');
+  });
+  $('exposure-form').addEventListener('submit',e=>{e.preventDefault();const s=segment($('exposure-segment').value),n=Number($('exposure-count').value);if(!Number.isInteger(n)||n<1||n>1000000){toast('Enter a trip number between 1 and 1,000,000.');return;}s.trips+=n;save();render();toast(`${n.toLocaleString()} trips added to ${s.name}.`);});
+  $('action-form').addEventListener('submit',e=>{e.preventDefault();state.actions.push({id:'act-'+Date.now(),segmentId:$('action-segment').value,title:$('action-type').value,notes:$('action-notes').value.trim(),status:'open',createdAt:now()});save();render();e.target.reset();toast('New task created.');});
+  $('simulate-btn').addEventListener('click',()=>{
+    const batch=[['near_miss','seg-b',2],['hard_braking','seg-b',2],['road_shock','seg-a',1],['sharp_maneuver','seg-d',2],['obstacle','seg-c',1]];
+    batch.forEach(([type,segmentId,severity],i)=>state.events.push({id:'sim-'+Date.now()+'-'+i,type,segmentId,severity,reports:1,source:'Sample data',notes:'Sample report added by the demo button.',createdAt:new Date(Date.now()-i*45000).toISOString()}));
+    state.segments.forEach(s=>s.trips+=Math.floor(12+Math.random()*35));save();render();toast('Sample reports and trip counts added.');
+  });
+  $('export-btn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({app:'ROADPULSE AI',version:'1.0',exportedAt:now(),data:state},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='roadpulse-data.json';a.click();URL.revokeObjectURL(url);toast('Your data download is ready.');});
+  // Keep the app recoverable if browser storage is unavailable.
+  $('reset-demo')?.addEventListener('click',()=>{});
+  render();
+})();
+</script>
+<script>
+(()=>{const v=id=>Number(document.getElementById(id).value),o=document.getElementById('ba-out');
+function calc(){const [br,bt,ar,at]=['br','bt','ar','at'].map(v);if(bt<=0||at<=0||br<0||ar<0){o.textContent='Enter trip counts above zero.';o.style.color='var(--muted)';return}
+const b=br/bt*1000,a=ar/at*1000;let t=`${b.toFixed(1)} to ${a.toFixed(1)} reports per 1,000 trips`;if(b>0){const c=Math.round((a-b)/b*100);t+=c?`: ${Math.abs(c)}% ${c<0?'fewer':'more'}`:': no change'}
+o.textContent=t;o.style.color=a<b?'var(--teal)':a>b?'var(--red)':'var(--text)'}
+['br','bt','ar','at'].forEach(i=>document.getElementById(i).addEventListener('input',calc));calc()})();
+</script>
+</body>
+</html>
